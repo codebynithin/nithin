@@ -3,10 +3,13 @@
 import { chromium } from 'playwright';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
+import { copyFile } from 'node:fs/promises';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const source = pathToFileURL(join(here, 'resume.html')).href;
 const output = join(here, 'Nithin_V_Resume.pdf');
+// The site's "Resume (PDF)" button serves this copy (see src/content/profile.ts).
+const siteCopy = join(here, '..', 'public', 'downloads', 'resume-nithin-v.pdf');
 
 const browser = await chromium.launch(
   process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
@@ -41,4 +44,5 @@ await page.pdf({
   outline: true,
 });
 await browser.close();
-console.log(`Wrote ${output}`);
+await copyFile(output, siteCopy);
+console.log(`Wrote ${output}\nCopied to ${siteCopy}`);

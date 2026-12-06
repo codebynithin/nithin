@@ -29,7 +29,8 @@ PW_CHROMIUM_PATH=/path/to/chromium node resume/build-pdf.mjs
 
 The script waits for the fonts, prints a warning and exits non-zero if any column overflows
 its page, and writes `resume/Nithin_V_Resume.pdf` (A4, embedded fonts, selectable text, tagged,
-clickable links).
+clickable links). It also copies the PDF to `public/downloads/resume-nithin-v.pdf`,
+the file behind the site's "Resume (PDF)" button, so the two stay identical.
 
 To preview while editing, open `resume/resume.html` in a browser. Use the browser's print
 preview (A4, margins "None", background graphics on) to see the exact page breaks.
