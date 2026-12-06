@@ -24,7 +24,7 @@
     "vite.config.ts",
     "vitest.config.ts",
     "playwright.config.ts",
-    "build",
+    "tooling",
     "e2e",
     "scripts"
   ]
