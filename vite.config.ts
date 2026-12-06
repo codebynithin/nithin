@@ -6,8 +6,8 @@ import rehypePrettyCode, { type Options as PrettyCodeOptions } from 'rehype-pret
 import remarkFrontmatter from 'remark-frontmatter';
 import remarkGfm from 'remark-gfm';
 import { defineConfig } from 'vite';
-import { contentPlugin } from './build/content-plugin.ts';
-import { htmlPlugin } from './build/html-plugin.ts';
+import { contentPlugin } from './tooling/content-plugin.ts';
+import { htmlPlugin } from './tooling/html-plugin.ts';
 
 /**
  * Base path for the deployed site. The production site uses the custom domain

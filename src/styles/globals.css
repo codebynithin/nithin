@@ -7,7 +7,7 @@
 
 /*
  * Design tokens. Every colour pairing used for text or UI boundaries is checked
- * against WCAG 2.2 AA in build/theme-contrast.test.ts — update both together.
+ * against WCAG 2.2 AA in tooling/theme-contrast.test.ts — update both together.
  */
 :root {
   --background: #f7f9fc;

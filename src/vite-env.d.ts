@@ -2,7 +2,7 @@
 
 declare module 'virtual:content' {
   import type { ArticleMeta, ProjectMeta } from '@/content/schema';
-  /** Validated at build time by build/content-plugin.ts. */
+  /** Validated at build time by tooling/content-plugin.ts. */
   export const projects: ProjectMeta[];
   export const articles: ArticleMeta[];
 }
