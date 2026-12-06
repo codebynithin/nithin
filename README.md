@@ -177,7 +177,7 @@ The `docs/` folder on `master` is the previous manual deploy output; it is not u
 
 `.github/workflows/ci.yml` runs on pull requests and pushes to `master`/`development`: `npm ci`, lint, format check, type-check, unit tests, production build (which also validates content and prerenders), dependency audit, then Playwright end-to-end and axe accessibility tests against the built site. Failures fail the workflow; nothing is suppressed.
 
-**Audit policy:** runtime dependencies fail on `high` or `critical` advisories (`npm run audit:prod`); the full tree, including dev tooling, fails only on `critical`. Dependabot (`.github/dependabot.yml`) opens weekly grouped updates for npm and GitHub Actions against `development`.
+**Audit policy:** runtime dependencies fail on `high` or `critical` advisories (`npm run audit:prod`); the full tree, including dev tooling, fails only on `critical`. Dependabot (`.github/dependabot.yml`) opens weekly grouped updates for npm and GitHub Actions against `development`. It ignores TypeScript ≥ 6.1, ESLint/`@eslint/js` ≥ 10, and React Router ≥ 8 until typescript-eslint and eslint-plugin-jsx-a11y support them (and a v8 router upgrade is planned); remove those `ignore` entries when the blockers clear.
 
 ## SEO
 
