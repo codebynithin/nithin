@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.0.0] - 2026-12-06
+
+### Portfolio revamp
+
+- Rebuilt as a multi-page React 19 + React Router 7 site, prerendered to static HTML for GitHub Pages.
+- New design system with accessible light and dark themes, Tailwind CSS 4, and shadcn/ui conventions.
+- Projects moved to validated MDX content with detail pages; an MDX articles system is ready for the first article.
+- SEO metadata, JSON-LD, sitemap, and Open Graph image; WebP image variants.
+- Unit, component, end-to-end, and accessibility tests; CI and official GitHub Pages deployment workflows.
+
 ## [1.0.0] - 2025-07-27
 
 ### Initial Release

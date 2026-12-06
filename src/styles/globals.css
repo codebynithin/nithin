@@ -1,0 +1,266 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/ibm-plex-sans/index.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens. Every colour pairing used for text or UI boundaries is checked
+ * against WCAG 2.2 AA in build/theme-contrast.test.ts — update both together.
+ */
+:root {
+  --background: #f7f9fc;
+  --surface: #ffffff;
+  --surface-elevated: #eef2f8;
+  --foreground: #0b1120;
+  --muted-foreground: #475569;
+  --border: #dce3ee;
+  --border-strong: #6b7c99;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --accent: #0369a1;
+  --accent-foreground: #ffffff;
+  --link: #0369a1;
+  --focus-ring: #2563eb;
+  --success: #166534;
+  --warning: #92400e;
+  --error: #b91c1c;
+  --grid-line: rgb(11 17 32 / 0.05);
+  color-scheme: light;
+}
+
+:root.dark {
+  --background: #0b1120;
+  --surface: #111c32;
+  --surface-elevated: #16233f;
+  --foreground: #f8fafc;
+  --muted-foreground: #93a4c3;
+  --border: #1f2e4d;
+  --border-strong: #64789f;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --accent: #38bdf8;
+  --accent-foreground: #0b1120;
+  --link: #38bdf8;
+  --focus-ring: #38bdf8;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --error: #f87171;
+  --grid-line: rgb(248 250 252 / 0.04);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-link: var(--link);
+  --color-ring: var(--focus-ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+
+  --font-sans: 'IBM Plex Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+
+  --text-display: clamp(2.75rem, 1.6rem + 5vw, 5.5rem);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.035em;
+  --text-title: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
+  --text-title--line-height: 1.1;
+  --text-title--letter-spacing: -0.02em;
+
+  --container-content: 72rem;
+  --container-prose: 42rem;
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+
+  html {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-feature-settings: 'ss02';
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--color-accent) 30%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@layer components {
+  /* Blueprint grid used sparingly behind hero areas. */
+  .blueprint-grid {
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+  }
+
+  .link-inline {
+    color: var(--color-link);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in oklab, var(--color-link) 45%, transparent);
+    transition: text-decoration-color 150ms;
+  }
+  .link-inline:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Typography for MDX bodies. */
+@layer components {
+  .prose-content {
+    color: var(--color-foreground);
+    line-height: 1.75;
+    font-size: 1.0625rem;
+  }
+  .prose-content > * + * {
+    margin-top: 1.25em;
+  }
+  .prose-content > :first-child {
+    margin-top: 0;
+  }
+  .prose-content h2 {
+    margin-top: 2.25em;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .prose-content h3 {
+    margin-top: 1.75em;
+    font-size: 1.1875rem;
+    font-weight: 600;
+  }
+  .prose-content p,
+  .prose-content li {
+    color: color-mix(in oklab, var(--color-foreground) 88%, var(--color-muted-foreground));
+  }
+  .prose-content ul {
+    list-style: disc;
+    padding-left: 1.25em;
+  }
+  .prose-content ol {
+    list-style: decimal;
+    padding-left: 1.25em;
+  }
+  .prose-content li + li {
+    margin-top: 0.4em;
+  }
+  .prose-content a {
+    color: var(--color-link);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .prose-content strong {
+    font-weight: 600;
+    color: var(--color-foreground);
+  }
+  .prose-content blockquote {
+    border-left: 2px solid var(--color-accent);
+    padding-left: 1em;
+    color: var(--color-muted-foreground);
+  }
+  .prose-content :not(pre) > code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    padding: 0.1em 0.35em;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-elevated);
+  }
+  .prose-content figure[data-rehype-pretty-code-figure] {
+    margin-block: 1.75em;
+  }
+  .prose-content pre {
+    overflow-x: auto;
+    padding: 1rem 1.125rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.7;
+  }
+  .prose-content pre:focus-visible {
+    outline-offset: 2px;
+  }
+  .prose-content table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  .prose-content th,
+  .prose-content td {
+    border-bottom: 1px solid var(--color-border);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+  }
+}
+
+/* Shiki dual themes emitted by rehype-pretty-code. */
+code[data-theme] span {
+  color: var(--shiki-light);
+}
+.dark code[data-theme] span {
+  color: var(--shiki-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
