@@ -9,6 +9,19 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    # Held back until the ecosystem supports them. Remove an entry once its blocker is gone.
+    ignore:
+      # typescript-eslint 8.x supports TypeScript >=4.8.4 <6.1.0 (peer dependency).
+      - dependency-name: typescript
+        versions: ['>=6.1.0']
+      # eslint-plugin-jsx-a11y 6.x supports ESLint up to 9 (peer dependency).
+      - dependency-name: eslint
+        versions: ['>=10.0.0']
+      - dependency-name: '@eslint/js'
+        versions: ['>=10.0.0']
+      # The project targets React Router 7.x; v8 is a deliberate, separate upgrade.
+      - dependency-name: react-router
+        versions: ['>=8.0.0']
   - package-ecosystem: github-actions
     directory: /
     target-branch: development
