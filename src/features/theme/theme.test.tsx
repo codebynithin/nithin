@@ -3,39 +3,73 @@ import userEvent from '@testing-library/user-event';
 import {
   THEME_STORAGE_KEY,
   applyTheme,
-  persistTheme,
-  readStoredTheme,
-  resolveInitialTheme,
+  nextPreference,
+  persistPreference,
+  readStoredPreference,
+  resolveTheme,
   themeInitScript,
 } from './theme';
 import { ThemeToggle } from './theme-toggle';
 
+function mockSystemDark(dark: boolean) {
+  vi.spyOn(window, 'matchMedia').mockImplementation(
+    (query: string) =>
+      ({
+        matches: dark && query.includes('dark'),
+        media: query,
+        onchange: null,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+        dispatchEvent: () => false,
+      }) as MediaQueryList,
+  );
+}
+
 describe('theme logic', () => {
-  it('prefers a saved choice over the OS preference', () => {
-    expect(resolveInitialTheme('light', true)).toBe('light');
-    expect(resolveInitialTheme(null, true)).toBe('dark');
-    expect(resolveInitialTheme(null, false)).toBe('light');
+  it('defaults to system mode and follows the OS preference', () => {
+    expect(readStoredPreference({ getItem: () => null })).toBe('system');
+    expect(resolveTheme('system', true)).toBe('dark');
+    expect(resolveTheme('system', false)).toBe('light');
+    expect(resolveTheme('light', true)).toBe('light');
   });
 
-  it('ignores invalid or unreadable stored values', () => {
-    expect(readStoredTheme({ getItem: () => 'purple' })).toBeNull();
+  it('treats invalid or unreadable stored values as system', () => {
+    expect(readStoredPreference({ getItem: () => 'purple' })).toBe('system');
     expect(
-      readStoredTheme({
+      readStoredPreference({
         getItem: () => {
           throw new Error('blocked');
         },
       }),
-    ).toBeNull();
+    ).toBe('system');
+  });
+
+  it('cycles system → light → dark → system', () => {
+    expect(nextPreference('system')).toBe('light');
+    expect(nextPreference('light')).toBe('dark');
+    expect(nextPreference('dark')).toBe('system');
+  });
+
+  it('stores explicit choices and clears the key for system', () => {
+    persistPreference('dark', window.localStorage);
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
+    persistPreference('system', window.localStorage);
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
   });
 
   it('survives storage failures when persisting', () => {
-    expect(() =>
-      persistTheme('dark', {
-        setItem: () => {
-          throw new Error('quota');
-        },
-      }),
-    ).not.toThrow();
+    const failing = {
+      setItem: () => {
+        throw new Error('quota');
+      },
+      removeItem: () => {
+        throw new Error('blocked');
+      },
+    };
+    expect(() => persistPreference('dark', failing)).not.toThrow();
+    expect(() => persistPreference('system', failing)).not.toThrow();
   });
 
   it('applies the class and color-scheme to the root element', () => {
@@ -46,32 +80,30 @@ describe('theme logic', () => {
     expect(document.documentElement).not.toHaveClass('dark');
   });
 
-  it('runs the inline init script against stored preference', () => {
-    window.localStorage.setItem(THEME_STORAGE_KEY, 'dark');
-    // The init script is a static, repository-authored string injected into <head> at build
-    // time. Executing it here through a script element mirrors how the browser runs it.
-    const script = document.createElement('script');
-    script.textContent = themeInitScript;
-    document.head.append(script);
-    expect(document.documentElement).toHaveClass('dark');
-    script.remove();
+  it('inline init script reads the same storage key (behaviour is covered in e2e/theme.spec.ts)', () => {
+    expect(themeInitScript).toContain(`localStorage.getItem('${THEME_STORAGE_KEY}')`);
+    expect(themeInitScript).toContain('prefers-color-scheme: dark');
   });
 });
 
 describe('<ThemeToggle>', () => {
-  it('toggles the theme, persists it, and updates its accessible name', async () => {
+  it('starts in system mode and cycles through light, dark, and back to system', async () => {
     const user = userEvent.setup();
-    applyTheme('light');
+    mockSystemDark(true);
     render(<ThemeToggle />);
 
-    const button = screen.getByRole('button', { name: 'Switch to dark theme' });
-    await user.click(button);
-    expect(document.documentElement).toHaveClass('dark');
-    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
-    expect(screen.getByRole('button', { name: 'Switch to light theme' })).toBeInTheDocument();
-
+    const button = screen.getByRole('button', { name: 'Theme: system. Switch to light' });
     await user.click(button);
     expect(document.documentElement).not.toHaveClass('dark');
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
+
+    await user.click(screen.getByRole('button', { name: 'Theme: light. Switch to dark' }));
+    expect(document.documentElement).toHaveClass('dark');
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
+
+    await user.click(screen.getByRole('button', { name: 'Theme: dark. Switch to system' }));
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+    expect(document.documentElement).toHaveClass('dark'); // OS is dark
+    expect(screen.getByRole('button', { name: 'Theme: system. Switch to light' })).toBeVisible();
   });
 });

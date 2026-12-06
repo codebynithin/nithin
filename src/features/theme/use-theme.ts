@@ -1,6 +1,14 @@
-import { useCallback, useSyncExternalStore } from 'react';
-import { applyTheme, persistTheme, type Theme } from './theme';
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import {
+  applyTheme,
+  nextPreference,
+  persistPreference,
+  readStoredPreference,
+  resolveTheme,
+  type ThemePreference,
+} from './theme';
 
+const DARK_QUERY = '(prefers-color-scheme: dark)';
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
@@ -8,28 +16,38 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-function getSnapshot(): Theme {
-  return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+function getSnapshot(): ThemePreference {
+  return readStoredPreference(window.localStorage);
 }
 
-/** The server cannot know the visitor's theme; the client snapshot takes over after hydration. */
-function getServerSnapshot(): Theme {
-  return 'dark';
+/** Prerendered HTML always shows the default; the client snapshot takes over after hydration. */
+function getServerSnapshot(): ThemePreference {
+  return 'system';
 }
 
-export function useTheme(): { theme: Theme; setTheme: (theme: Theme) => void; toggle: () => void } {
-  const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+export function useTheme(): {
+  preference: ThemePreference;
+  setPreference: (preference: ThemePreference) => void;
+  cycle: () => void;
+} {
+  const preference = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
-  const setTheme = useCallback((next: Theme) => {
-    applyTheme(next);
-    persistTheme(next, window.localStorage);
+  const setPreference = useCallback((next: ThemePreference) => {
+    persistPreference(next, window.localStorage);
+    applyTheme(resolveTheme(next, window.matchMedia(DARK_QUERY).matches));
     listeners.forEach((listener) => listener());
   }, []);
 
-  const toggle = useCallback(
-    () => setTheme(getSnapshot() === 'dark' ? 'light' : 'dark'),
-    [setTheme],
-  );
+  const cycle = useCallback(() => setPreference(nextPreference(getSnapshot())), [setPreference]);
 
-  return { theme, setTheme, toggle };
+  // In system mode, follow live changes to the operating-system colour scheme.
+  useEffect(() => {
+    if (preference !== 'system') return;
+    const media = window.matchMedia(DARK_QUERY);
+    const onChange = () => applyTheme(resolveTheme('system', media.matches));
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, [preference]);
+
+  return { preference, setPreference, cycle };
 }

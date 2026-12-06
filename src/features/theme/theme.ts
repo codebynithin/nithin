@@ -1,23 +1,35 @@
-/** Storage key kept from the previous site so returning visitors keep their choice. */
+/** Storage key kept from the previous site so returning visitors keep an explicit choice. */
 export const THEME_STORAGE_KEY = 'theme';
 
 export type Theme = 'light' | 'dark';
+/** "system" (the default) follows the operating-system colour scheme and is not stored. */
+export type ThemePreference = 'system' | Theme;
+
+export const THEME_PREFERENCES: readonly ThemePreference[] = ['system', 'light', 'dark'];
 
 export function isTheme(value: unknown): value is Theme {
   return value === 'light' || value === 'dark';
 }
 
-export function readStoredTheme(storage: Pick<Storage, 'getItem'> | undefined): Theme | null {
+export function readStoredPreference(
+  storage: Pick<Storage, 'getItem'> | undefined,
+): ThemePreference {
   try {
     const value = storage?.getItem(THEME_STORAGE_KEY);
-    return isTheme(value) ? value : null;
+    return isTheme(value) ? value : 'system';
   } catch {
-    return null;
+    return 'system';
   }
 }
 
-export function resolveInitialTheme(stored: Theme | null, prefersDark: boolean): Theme {
-  return stored ?? (prefersDark ? 'dark' : 'light');
+export function resolveTheme(preference: ThemePreference, prefersDark: boolean): Theme {
+  if (preference === 'system') return prefersDark ? 'dark' : 'light';
+  return preference;
+}
+
+export function nextPreference(preference: ThemePreference): ThemePreference {
+  const index = THEME_PREFERENCES.indexOf(preference);
+  return THEME_PREFERENCES[(index + 1) % THEME_PREFERENCES.length] ?? 'system';
 }
 
 export function applyTheme(theme: Theme, root: HTMLElement = document.documentElement): void {
@@ -27,9 +39,13 @@ export function applyTheme(theme: Theme, root: HTMLElement = document.documentEl
   meta?.setAttribute('content', theme === 'dark' ? '#0B1120' : '#F7F9FC');
 }
 
-export function persistTheme(theme: Theme, storage: Pick<Storage, 'setItem'> | undefined): void {
+export function persistPreference(
+  preference: ThemePreference,
+  storage: Pick<Storage, 'setItem' | 'removeItem'> | undefined,
+): void {
   try {
-    storage?.setItem(THEME_STORAGE_KEY, theme);
+    if (preference === 'system') storage?.removeItem(THEME_STORAGE_KEY);
+    else storage?.setItem(THEME_STORAGE_KEY, preference);
   } catch {
     // Storage can be unavailable (private mode, blocked cookies); the theme still applies.
   }
@@ -37,6 +53,6 @@ export function persistTheme(theme: Theme, storage: Pick<Storage, 'setItem'> | u
 
 /**
  * Inline script injected into <head> before first paint to avoid a flash of the
- * wrong theme. Kept dependency-free; its SHA-256 hash is added to the CSP at build time.
+ * wrong theme. No stored value means "system". Its SHA-256 hash is added to the CSP.
  */
 export const themeInitScript = `(function(){try{var s=localStorage.getItem('${THEME_STORAGE_KEY}');var d=s==='dark'||(s!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.classList.toggle('dark',d);r.style.colorScheme=d?'dark':'light';}catch(e){}})();`;
