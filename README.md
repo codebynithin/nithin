@@ -144,7 +144,7 @@ Put source images in `public/images/portfolio/` named `<name>-600.png` (card) an
 
 Colours are CSS variables in `src/styles/globals.css` (`:root` for light, `:root.dark` for dark), mapped to Tailwind utilities via `@theme inline` (`bg-surface`, `text-muted-foreground`, `text-link`, `border-border-strong`…). The dark theme uses the brand palette (background `#0B1120`, surface `#111C32`, primary `#2563EB`, accent `#38BDF8`, text `#F8FAFC`). `tooling/theme-contrast.test.ts` checks every text/background and UI-boundary pairing against WCAG 2.2 AA, so update both together.
 
-The theme follows the OS preference until the visitor uses the toggle; the choice is stored in `localStorage` under `theme` (the same key as the previous site). An inline script in `<head>` applies the class before first paint to avoid a flash.
+The default theme mode is **System**: it follows the operating-system colour scheme, including live changes. The header toggle cycles **System → Light → Dark**. An explicit Light or Dark choice is stored in `localStorage` under `theme` (the same key as the previous site), and choosing System removes it. An inline script in `<head>` applies the right class before first paint, so there is no flash of the wrong theme.
 
 ## Routing on GitHub Pages
 

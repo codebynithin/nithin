@@ -14,21 +14,34 @@ test('follows the OS preference on first visit without a flash', async ({ browse
   }
 });
 
-test('toggle switches theme and the choice persists across reloads', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'light' });
+test('defaults to system mode, cycles light → dark → system, and persists', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
   await waitForHydration(page);
   const html = page.locator('html');
-  await expect(html).not.toHaveClass(/dark/);
-  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
   await expect(html).toHaveClass(/dark/);
+  await expect(page.getByRole('button', { name: 'Theme: system. Switch to light' })).toBeVisible();
+
+  // System mode follows live OS changes.
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(html).not.toHaveClass(/dark/);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(html).toHaveClass(/dark/);
+
+  await page.getByRole('button', { name: 'Theme: system. Switch to light' }).click();
+  await expect(html).not.toHaveClass(/dark/);
   await page.reload();
   await waitForHydration(page);
+  await expect(html).not.toHaveClass(/dark/);
+
+  await page.getByRole('button', { name: 'Theme: light. Switch to dark' }).click();
   await expect(html).toHaveClass(/dark/);
   await page.goto('/projects/');
   await waitForHydration(page);
   await expect(html).toHaveClass(/dark/);
-  await page.getByRole('button', { name: 'Switch to light theme' }).click();
+
+  await page.getByRole('button', { name: 'Theme: dark. Switch to system' }).click();
+  expect(await page.evaluate(() => localStorage.getItem('theme'))).toBeNull();
+  await page.emulateMedia({ colorScheme: 'light' });
   await expect(html).not.toHaveClass(/dark/);
-  expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('light');
 });
