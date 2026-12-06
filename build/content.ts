@@ -29,7 +29,10 @@ interface RawEntry {
   body: string;
 }
 
-function readCollection(rootDir: string, collection: 'projects' | 'articles'): {
+function readCollection(
+  rootDir: string,
+  collection: 'projects' | 'articles',
+): {
   entries: RawEntry[];
   problems: string[];
 } {
@@ -43,7 +46,9 @@ function readCollection(rootDir: string, collection: 'projects' | 'articles'): {
     const file = `/content/${collection}/${name}`;
     const parts = splitFrontmatter(readFileSync(path.join(dir, name), 'utf8'));
     if (!parts) {
-      problems.push(`${file}: missing YAML frontmatter block (--- ... ---) at the top of the file.`);
+      problems.push(
+        `${file}: missing YAML frontmatter block (--- ... ---) at the top of the file.`,
+      );
       continue;
     }
     let data: unknown;
@@ -87,7 +92,9 @@ export function loadProjects({ rootDir }: LoadOptions): ProjectMeta[] {
 
   return projects.sort(
     (a, b) =>
-      Number(b.featured) - Number(a.featured) || a.order - b.order || a.title.localeCompare(b.title),
+      Number(b.featured) - Number(a.featured) ||
+      a.order - b.order ||
+      a.title.localeCompare(b.title),
   );
 }
 

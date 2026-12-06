@@ -34,7 +34,14 @@ describe('loadProjects', () => {
     write('projects', 'one.mdx', project('dupe'));
     write('projects', 'two.mdx', project('dupe'));
     write('projects', 'bad.mdx', 'title: Bad\nslug: Bad Slug');
-    write('projects', 'img.mdx', project('img', 'image:\n  src: /images/missing.webp\n  alt: Missing image\n  width: 10\n  height: 10'));
+    write(
+      'projects',
+      'img.mdx',
+      project(
+        'img',
+        'image:\n  src: /images/missing.webp\n  alt: Missing image\n  width: 10\n  height: 10',
+      ),
+    );
     const error = (() => {
       try {
         loadProjects({ rootDir: root, includeDrafts: false });
@@ -54,7 +61,9 @@ describe('loadProjects', () => {
   it('rejects files without frontmatter', () => {
     mkdirSync(path.join(root, 'content/projects'), { recursive: true });
     writeFileSync(path.join(root, 'content/projects/x.mdx'), '# Just markdown');
-    expect(() => loadProjects({ rootDir: root, includeDrafts: false })).toThrow(/missing YAML frontmatter/);
+    expect(() => loadProjects({ rootDir: root, includeDrafts: false })).toThrow(
+      /missing YAML frontmatter/,
+    );
   });
 });
 
