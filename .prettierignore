@@ -1,0 +1,9 @@
+dist
+dist-ssr
+docs
+coverage
+playwright-report
+test-results
+package-lock.json
+public
+CHANGELOG.md

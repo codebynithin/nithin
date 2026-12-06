@@ -1,0 +1,9 @@
+{
+  "name": "Nithin V — Portfolio",
+  "short_name": "Nithin V",
+  "icons": [{ "src": "/favicon.png", "sizes": "256x194", "type": "image/png" }],
+  "start_url": "/",
+  "display": "browser",
+  "theme_color": "#0B1120",
+  "background_color": "#0B1120"
+}
