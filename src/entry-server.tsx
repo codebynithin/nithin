@@ -6,9 +6,13 @@ import { HeadCollectorContext, type HeadCollector } from '@/components/seo/head-
 import { renderHeadTags, type HeadData } from '@/components/seo/head';
 import { routerBasename } from '@/lib/paths';
 import { themeInitScript } from '@/features/theme/theme';
+import { profile } from '@/content/profile';
 
 export { getStaticRoutes } from '@/app/static-routes';
 export { themeInitScript };
+
+/** Public contact address used for /.well-known/security.txt. */
+export const securityContactEmail = profile.email;
 
 /** Renders one route to HTML for build-time prerendering. */
 export function render(path: string): { html: string; head: string; noindex: boolean } {
