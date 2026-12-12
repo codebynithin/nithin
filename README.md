@@ -40,6 +40,8 @@ npm run images         # regenerate WebP variants in public/images/optimized/
 npm run og-image       # regenerate public/og-image.png (1200×630)
 ```
 
+Dependency ranges use `~` (patch updates only), never `^`. `.npmrc` sets `save-prefix=~` so `npm install <pkg>` follows this automatically.
+
 A husky pre-commit hook (installed by `npm ci` via the `prepare` script) runs lint-staged: ESLint `--fix` and Prettier on staged files only, per `.lintstagedrc.json`. The commit is blocked if ESLint reports any error or warning.
 
 For Playwright, install a browser once with `npx playwright install chromium`. If a Chromium binary is already available, point at it with `PW_CHROMIUM_PATH=/path/to/chrome npm run test:e2e`.
