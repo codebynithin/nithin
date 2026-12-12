@@ -20,8 +20,8 @@ Version notes: React Router is pinned to **7.x** as requested (8.x is current up
 
 ## Prerequisites
 
-- Node.js 22.12+ (CI uses the version in `.nvmrc`, Node 24 LTS)
-- npm 10+
+- Node.js 26+ (CI and deploy use the version in `.nvmrc`, Node 26 LTS)
+- npm 11+
 
 ## Commands
 
@@ -39,6 +39,10 @@ npm run audit:prod     # npm audit for runtime dependencies (fails on high/criti
 npm run images         # regenerate WebP variants in public/images/optimized/
 npm run og-image       # regenerate public/og-image.png (1200×630)
 ```
+
+Dependency ranges use `~` (patch updates only), never `^`. `.npmrc` sets `save-prefix=~` so `npm install <pkg>` follows this automatically.
+
+A husky pre-commit hook (installed by `npm ci` via the `prepare` script) runs lint-staged: ESLint `--fix` and Prettier on staged files only, per `.lintstagedrc.json`. The commit is blocked if ESLint reports any error or warning.
 
 For Playwright, install a browser once with `npx playwright install chromium`. If a Chromium binary is already available, point at it with `PW_CHROMIUM_PATH=/path/to/chrome npm run test:e2e`.
 
