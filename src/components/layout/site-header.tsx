@@ -22,7 +22,7 @@ export function SiteHeader({ onOpenPalette }: SiteHeaderProps) {
             NV
           </span>
           <span className="sr-only font-mono text-sm text-muted-foreground group-hover:text-foreground sm:not-sr-only">
-            codebynithin
+            CodeByNithin
           </span>
         </Link>
 
