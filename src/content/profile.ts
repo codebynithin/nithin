@@ -12,7 +12,7 @@ export const profile = {
   yearsOfExperience: '13+',
   location: 'Ernakulam, Kerala, India',
   availability: 'Available for new projects',
-  email: 'contact@codebynithin.com',
+  email: 'mails2nithin@gmail.com',
   website: 'https://codebynithin.com',
   resume: '/downloads/resume-nithin-v.pdf',
   social: {
