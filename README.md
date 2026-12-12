@@ -196,7 +196,44 @@ Each route renders its own `<title>`, description, canonical URL, Open Graph and
 - Keep GitHub **secret scanning** and **push protection** enabled (Settings → Code security). If a secret is ever committed, rotate it first, then remove it from history.
 - Google Analytics 4 (ID `G-X1921TD2E0`, carried over from the previous site) loads only in production builds.
 
-**GitHub Pages header limitations.** Pages does not let you set HTTP response headers, so HSTS, `X-Frame-Options`, `frame-ancestors`, `Permissions-Policy`, and a header-based CSP are **not** configured. The previous `_headers` and `.htaccess` files were Netlify/Apache-only and had no effect on Pages, so they were removed. Each page instead ships a `<meta http-equiv="Content-Security-Policy">` that pins the inline theme script by SHA-256 hash and allows Google Analytics. Meta CSP cannot enforce `frame-ancestors`, `report-uri`, or sandboxing. `style-src` allows `'unsafe-inline'` because layout values (timeline bars) use style attributes. GitHub Pages does provide HTTPS and its own HSTS once "Enforce HTTPS" is enabled.
+### Security headers
+
+GitHub Pages cannot set custom HTTP response headers, so the site applies everything a static page can control itself, and documents the rest.
+
+**Shipped with every page (works on GitHub Pages today):**
+
+| Control                 | How                                                                                | Notes                                                                                                                                                                                                                                                                                                                   |
+| ----------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Content-Security-Policy | `<meta http-equiv>` written by `scripts/prerender.mjs`                             | `script-src` allows only same-origin files, the SHA-256 hash of the inline theme script and Google Tag Manager; no `unsafe-inline`/`unsafe-eval`. `script-src-attr 'none'`, `object-src`/`frame-src`/`child-src`/`worker-src`/`media-src 'none'`, `base-uri 'self'`, `form-action 'none'`, `upgrade-insecure-requests`. |
+| Referrer-Policy         | `<meta name="referrer" content="strict-origin-when-cross-origin">` in `index.html` |                                                                                                                                                                                                                                                                                                                         |
+| Safe external links     | `rel="noopener noreferrer"` on every `target="_blank"` link                        |                                                                                                                                                                                                                                                                                                                         |
+| security.txt (RFC 9116) | `/.well-known/security.txt`, generated at build                                    | `Expires` is set one year after each deploy, so it stays valid as long as the site is redeployed yearly.                                                                                                                                                                                                                |
+| HTTPS                   | GitHub Pages "Enforce HTTPS"                                                       | Keep it enabled under Settings → Pages.                                                                                                                                                                                                                                                                                 |
+
+`style-src` keeps `'unsafe-inline'` because prerendered markup uses style attributes (timeline bars, Shiki code colours) and the Radix dialog injects a scroll-lock `<style>`. `e2e/security.spec.ts` checks the policy on every page type and fails on any CSP violation, so a new inline script or third-party resource must be added to the policy in `scripts/prerender.mjs`.
+
+**Not possible on GitHub Pages** (browsers ignore these in a `<meta>` tag, or they only exist as headers): `Strict-Transport-Security` with your own `max-age`/`preload`, `X-Frame-Options` / CSP `frame-ancestors` (clickjacking), `X-Content-Type-Options: nosniff`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`, and CSP reporting (`report-to`). The old `docs/_headers` file was for Netlify and has no effect on Pages.
+
+**Option: put Cloudflare in front of GitHub Pages** (free plan) to add them:
+
+1. Add `codebynithin.com` to Cloudflare and switch the domain's nameservers to Cloudflare. Keep the existing GitHub Pages DNS records, proxied (orange cloud).
+2. SSL/TLS → Overview: **Full (strict)**. Edge Certificates: **Always Use HTTPS** on, and enable **HSTS** (start with a short max-age, then raise to 1 year; only add preload once you are sure every subdomain serves HTTPS).
+3. Rules → Transform Rules → **Modify Response Header**, for all incoming requests, set:
+
+   ```
+   X-Content-Type-Options: nosniff
+   X-Frame-Options: DENY
+   Content-Security-Policy: frame-ancestors 'none'
+   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+   Cross-Origin-Opener-Policy: same-origin
+   Cross-Origin-Resource-Policy: same-origin
+   ```
+
+   The header CSP above only adds `frame-ancestors`; browsers enforce it together with the page's meta CSP, so the rest of the policy stays in one place (`scripts/prerender.mjs`).
+
+4. Verify with `curl -sI https://codebynithin.com/` or securityheaders.com.
+
+With the proxy on, GitHub Pages may be unable to renew its own Let's Encrypt certificate; that is fine with Full (strict) only while the origin certificate is valid, so if Pages reports a certificate problem, use **Full** instead of Full (strict).
 
 ## Known limitations and troubleshooting
 

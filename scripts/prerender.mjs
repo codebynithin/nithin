@@ -2,8 +2,12 @@
  * Build-time prerendering for GitHub Pages.
  *
  * Writes dist/<route>/index.html for every public route, dist/404.html for unknown URLs,
- * plus sitemap.xml and robots.txt. Adds a Content-Security-Policy <meta> whose script-src
- * pins the inline theme script by SHA-256 hash.
+ * plus sitemap.xml, robots.txt and /.well-known/security.txt. Adds a Content-Security-Policy
+ * <meta> whose script-src pins the inline theme script by SHA-256 hash.
+ *
+ * GitHub Pages cannot send custom response headers, so the CSP is delivered as a <meta> tag.
+ * Browsers ignore frame-ancestors, report-uri/report-to and sandbox in a meta CSP; those need
+ * a header-capable host or CDN (see "Security headers" in README.md).
  */
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -35,12 +39,19 @@ function cspFor(html) {
   const directives = [
     "default-src 'self'",
     `script-src 'self' ${inlineScriptHashes(html).join(' ')} https://www.googletagmanager.com`,
+    // No inline event handlers (onclick=…) anywhere; React attaches listeners in JS.
+    "script-src-attr 'none'",
     // Inline style attributes are used for layout values (e.g. timeline bars) and motion.
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com",
     "font-src 'self'",
     "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
     "manifest-src 'self'",
+    // Nothing on the site embeds frames, workers, plugins or audio/video.
+    "frame-src 'none'",
+    "child-src 'none'",
+    "worker-src 'none'",
+    "media-src 'none'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'none'",
@@ -97,6 +108,15 @@ writeFileSync(
   path.join(dist, 'robots.txt'),
   `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
 );
+// RFC 9116 security contact. Expires is required; regenerating it on every deploy keeps it valid.
+const securityTxtExpires = new Date();
+securityTxtExpires.setUTCFullYear(securityTxtExpires.getUTCFullYear() + 1);
+mkdirSync(path.join(dist, '.well-known'), { recursive: true });
+writeFileSync(
+  path.join(dist, '.well-known', 'security.txt'),
+  `Contact: mailto:${server.securityContactEmail}\nExpires: ${securityTxtExpires.toISOString()}\nPreferred-Languages: en\nCanonical: ${SITE_URL}/.well-known/security.txt\n`,
+);
+// .nojekyll also makes GitHub Pages publish dot-folders such as .well-known.
 writeFileSync(path.join(dist, '.nojekyll'), '');
 
 console.log(`Prerendered ${written.length} routes + 404.html:\n  ${written.join('\n  ')}`);
