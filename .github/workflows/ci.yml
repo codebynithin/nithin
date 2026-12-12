@@ -43,6 +43,8 @@ jobs:
         with:
           name: dist
           path: dist
+          # Keep dot-folders such as .well-known/ (security.txt).
+          include-hidden-files: true
           retention-days: 3
 
   e2e:
