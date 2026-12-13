@@ -220,8 +220,13 @@ export const leadershipCapabilities = [
   'MEAN stack application architecture',
 ] as const;
 
-/** From the published resume PDF. */
+/** From the published resume PDF, most recent first. */
 export const certifications = [
+  {
+    title: 'AI Tools & Claude Workshop',
+    issuer: 'be10X',
+    detail: 'Workshop certificate, December 2026',
+  },
   { title: 'Web Designing', issuer: 'Cochin CADD Centre', detail: 'One-year certification course' },
   { title: 'Angular / Vue / Ionic', issuer: 'Udemy', detail: 'Online certification course' },
 ] as const;
