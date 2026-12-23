@@ -15,6 +15,7 @@ export function personJsonLd(): JsonLd {
     jobTitle: profile.currentRole,
     description: site.description,
     email: `mailto:${profile.email}`,
+    telephone: profile.phone.href.replace('tel:', ''),
     address: {
       '@type': 'PostalAddress',
       addressLocality: 'Ernakulam',

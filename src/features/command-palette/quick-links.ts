@@ -49,6 +49,13 @@ export const quickLinks: QuickLink[] = [
     href: `mailto:${profile.email}`,
     kind: 'external',
   },
+  {
+    id: 'phone',
+    label: `Call ${profile.phone.display}`,
+    href: profile.phone.href,
+    kind: 'external',
+    keywords: 'phone mobile',
+  },
 ];
 
 export function filterQuickLinks(links: QuickLink[], query: string): QuickLink[] {

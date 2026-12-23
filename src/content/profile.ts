@@ -13,6 +13,7 @@ export const profile = {
   location: 'Ernakulam, Kerala, India',
   availability: 'Available for new projects',
   email: 'mails2nithin@gmail.com',
+  phone: { display: '+91 94963 34758', href: 'tel:+919496334758' },
   website: 'https://codebynithin.com',
   resume: '/downloads/resume-nithin-v.pdf',
   social: {

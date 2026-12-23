@@ -55,6 +55,11 @@ export function SiteFooter() {
                 {profile.email}
               </a>
             </li>
+            <li>
+              <a href={profile.phone.href} className="text-muted-foreground hover:text-foreground">
+                {profile.phone.display}
+              </a>
+            </li>
           </ul>
         </div>
       </Container>
