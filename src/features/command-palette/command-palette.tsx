@@ -28,7 +28,7 @@ export default function CommandPalette({ onClose }: CommandPaletteProps) {
       void navigate(link.href);
     } else if (link.kind === 'asset') {
       window.open(asset(link.href), '_blank', 'noopener,noreferrer');
-    } else if (link.href.startsWith('mailto:')) {
+    } else if (/^(mailto|tel):/.test(link.href)) {
       window.location.href = link.href;
     } else {
       window.open(link.href, '_blank', 'noopener,noreferrer');

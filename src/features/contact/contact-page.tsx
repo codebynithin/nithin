@@ -1,4 +1,4 @@
-import { ArrowUpRight, Download, Mail, MapPin } from 'lucide-react';
+import { ArrowUpRight, Download, Mail, MapPin, Phone } from 'lucide-react';
 import { GitHubIcon, LinkedInIcon } from '@/components/ui/brand-icons';
 import type { ReactNode } from 'react';
 import { Container } from '@/components/layout/container';
@@ -70,6 +70,13 @@ export function ContactPage() {
           <Channel icon={<Mail aria-hidden="true" />} label="Email" value={profile.email}>
             {(content, className) => (
               <a href={`mailto:${profile.email}`} className={className}>
+                {content}
+              </a>
+            )}
+          </Channel>
+          <Channel icon={<Phone aria-hidden="true" />} label="Phone" value={profile.phone.display}>
+            {(content, className) => (
+              <a href={profile.phone.href} className={className}>
                 {content}
               </a>
             )}

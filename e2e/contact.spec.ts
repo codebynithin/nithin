@@ -9,6 +9,9 @@ test('contact channels use the published details and safe link behaviour', async
   await expect(
     page.getByRole('main').getByRole('link', { name: /mails2nithin@gmail\.com/ }),
   ).toHaveAttribute('href', 'mailto:mails2nithin@gmail.com');
+  await expect(
+    page.getByRole('main').getByRole('link', { name: /\+91 94963 34758/ }),
+  ).toHaveAttribute('href', 'tel:+919496334758');
   for (const [name, href] of [
     [/LinkedIn/, 'https://www.linkedin.com/in/codebynithin/'],
     [/GitHub/, 'https://github.com/codebynithin'],
