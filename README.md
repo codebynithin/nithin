@@ -150,6 +150,10 @@ Colours are CSS variables in `src/styles/globals.css` (`:root` for light, `:root
 
 The default theme mode is **System**: it follows the operating-system colour scheme, including live changes. The header toggle cycles **System → Light → Dark**. An explicit Light or Dark choice is stored in `localStorage` under `theme` (the same key as the previous site), and choosing System removes it. An inline script in `<head>` applies the right class before first paint, so there is no flash of the wrong theme.
 
+## Holiday effect
+
+From 20 December to 2 January every year (visitor's local date), the site shows snow behind the content, a string of lights under the header, and a small greeting; fireworks join in from 27 December. The dates live in `src/features/holidays/season.ts`. The scene is a separate chunk that is downloaded only in season. Visitors can turn it off for the season from the greeting (stored in `localStorage` under `holiday-effect-dismissed`), and nothing moves when reduced motion is preferred.
+
 ## Routing on GitHub Pages
 
 GitHub Pages is a static host with no rewrites. Instead of a `404.html` redirect hack or hash URLs, every public route is **prerendered** to `dist/<route>/index.html`:

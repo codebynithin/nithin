@@ -4,6 +4,7 @@ import { Outlet, useLocation, useNavigationType } from 'react-router';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { useCommandPaletteShortcut } from '@/features/command-palette/use-palette-shortcut';
+import { HolidayEffect } from '@/features/holidays/holiday-effect';
 
 const CommandPalette = lazy(() => import('@/features/command-palette/command-palette'));
 
@@ -92,6 +93,7 @@ export function RootLayout() {
         <Outlet />
       </main>
       <SiteFooter />
+      <HolidayEffect />
       {paletteOpen ? (
         <Suspense fallback={null}>
           <CommandPalette
