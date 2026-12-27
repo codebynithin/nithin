@@ -154,6 +154,23 @@
   .link-inline:hover {
     text-decoration-color: currentColor;
   }
+
+  /* Holiday lights: two layers of bulbs that slowly take turns dimming. */
+  .holiday-lights {
+    animation: holiday-twinkle 3s ease-in-out infinite alternate;
+  }
+  .holiday-lights + .holiday-lights {
+    animation-direction: alternate-reverse;
+  }
+}
+
+@keyframes holiday-twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
 }
 
 /* Typography for MDX bodies. */
@@ -262,5 +279,8 @@ code[data-theme] span {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .holiday-lights {
+    animation: none !important;
   }
 }
