@@ -73,16 +73,16 @@ export interface ExperienceEntry {
 
 export const experience: ExperienceEntry[] = [
   {
-    id: 'sorice-solutions',
+    id: 'sorice-ui-team-lead',
     role: 'UI Team Lead',
     company: 'Sorice Solutions',
-    period: '2020 – Present',
-    start: 2020,
+    period: '2025 – Present',
+    start: 2025,
     end: null,
     summary:
-      'Leading a UI team in the healthcare domain, architecting scalable MEAN stack applications used by thousands of medical professionals. Driving technical decisions, mentoring developers, and delivering enterprise-grade solutions.',
+      'Leading a UI team in the healthcare domain: driving technical decisions, architecting scalable MEAN stack applications, mentoring developers, and delivering enterprise-grade solutions.',
     stack: ['Angular', 'NativeScript', 'NestJS', 'Node.js', 'Kubernetes', 'Azure'],
-    projectSlugs: ['4medica-portal', '4health'],
+    projectSlugs: [],
     recognition: {
       title: 'Certificate of Recognition',
       description:
@@ -97,9 +97,21 @@ export const experience: ExperienceEntry[] = [
     },
   },
   {
-    id: 'skynonn-wipro',
+    id: 'sorice-senior-software-engineer',
     role: 'Senior Software Engineer',
-    company: 'Skynonn Technologies / Wipro',
+    company: 'Sorice Solutions',
+    period: '2020 – 2024',
+    start: 2020,
+    end: 2024,
+    summary:
+      'Built scalable MEAN stack healthcare applications used by thousands of medical professionals, including the end-to-end UI architecture of the 4medica client portal and the UI development of 4Health.',
+    stack: ['Angular', 'NativeScript', 'NestJS', 'Node.js', 'Kubernetes', 'Azure'],
+    projectSlugs: ['4medica-portal', '4health'],
+  },
+  {
+    id: 'skyonn-wipro',
+    role: 'Senior Software Engineer',
+    company: 'SkyOnn Technologies / Wipro',
     period: '2016 – 2020',
     start: 2016,
     end: 2020,

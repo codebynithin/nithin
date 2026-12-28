@@ -56,7 +56,7 @@ export function ExperiencePage() {
 
                     {item.stack.length > 0 ? (
                       <ul
-                        aria-label={`Technologies at ${item.company}`}
+                        aria-label={`Technologies as ${item.role} at ${item.company}`}
                         className="mt-5 flex flex-wrap gap-2"
                       >
                         {item.stack.map((tech) => (
