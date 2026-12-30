@@ -9,6 +9,7 @@ const paths = [
   '/projects/',
   '/projects/4medica-portal/',
   '/articles/',
+  '/articles/mongodb-node-driver-8-createindex/',
   '/contact/',
   '/projects/missing/',
 ];

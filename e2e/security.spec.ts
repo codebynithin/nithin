@@ -1,7 +1,15 @@
 import { expect, test, waitForHydration } from './fixtures';
 
 /** Every prerendered page type, so each one's inline-script hash is exercised. */
-const pages = ['/', '/about/', '/projects/', '/projects/4health/', '/articles/', '/contact/'];
+const pages = [
+  '/',
+  '/about/',
+  '/projects/',
+  '/projects/4health/',
+  '/articles/',
+  '/articles/mongodb-node-driver-8-createindex/',
+  '/contact/',
+];
 
 test('every page ships a strict meta CSP and referrer policy', async ({ page }) => {
   for (const path of [...pages, '/does-not-exist/']) {

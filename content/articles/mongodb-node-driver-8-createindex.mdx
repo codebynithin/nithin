@@ -1,0 +1,112 @@
+---
+title: The MongoDB Node.js driver 8 change your TypeScript build won't catch
+slug: mongodb-node-driver-8-createindex
+summary: Version 8 of the MongoDB Node.js driver moves command options out of createIndex's second argument. Old calls still compile, then fail at runtime. Here is what to change and what else to check.
+publishedAt: 2026-12-30
+category: Backend
+tags: [MongoDB, Node.js, TypeScript, Backend development]
+---
+
+Version 8.0.0 of the MongoDB Node.js driver landed on December 21, 2026. Most of the release is cleanup, but `createIndex` needs a proper look: it has a breaking change that your TypeScript build won't catch.
+
+## What changed in createIndex
+
+This call used to be fine:
+
+{/* prettier-ignore */}
+```ts
+await users.createIndex(
+  { email: 1 },
+  { unique: true, maxTimeMS: 5000 },
+);
+```
+
+In v8 the second argument is for index options only. Command options such as `maxTimeMS`, `session` and `writeConcern` move to a third argument:
+
+{/* prettier-ignore */}
+```ts
+await users.createIndex(
+  { email: 1 },
+  { unique: true },
+  { maxTimeMS: 5000 },
+);
+```
+
+The same split applies to `db.createIndex`.
+
+## Why the compiler stays quiet
+
+The old call still compiles, because the index options type accepts any field. The driver no longer filters out options it doesn't recognise either. It passes them on, and the server rejects the ones it doesn't know:
+
+```text
+MongoServerError: Error in specification { ... }
+The field 'maxTimeMS' is not valid
+for an index specification.
+```
+
+A leftover `session` fails even earlier, because the driver can't serialise it. Misspelled index options that v7 quietly dropped now fail too.
+
+So if your app creates indexes at startup or in a migration script, you'll find out at deploy time.
+
+## Splitting a combined options object
+
+If you build one options object and pass it around, separate it before the call:
+
+{/* prettier-ignore */}
+```ts
+const {
+  maxTimeMS,
+  session,
+  writeConcern,
+  ...indexOptions
+} = options;
+
+await users.createIndex(
+  { email: 1 },
+  indexOptions,
+  { maxTimeMS, session, writeConcern },
+);
+```
+
+Those are only three of the command options. `commitQuorum`, `comment` and `readPreference` belong in the third argument as well.
+
+The three-argument form of `collection.createIndex` already works in 7.x, so you can make this change before you upgrade. `db.createIndex` only gains it in v8.
+
+## Three more things to check
+
+### Node.js 22.24.0 is the new minimum
+
+Check your runtime, CI images and serverless targets before you touch the dependency.
+
+### BSON types from bson 7 are rejected
+
+Passing an `ObjectId` or any other BSON type created by bson 7 throws a `BSONVersionError`. Import the types from `mongodb` instead:
+
+```ts
+import { ObjectId } from 'mongodb';
+```
+
+Then check your lockfile for a second copy of `bson`. `npm ls bson` shows where it comes from.
+
+### toUTF8 and fromUTF8 swapped behaviour
+
+`ByteUtils.toUTF8` and `ByteUtils.fromUTF8` kept their names, but each now does what the other used to do:
+
+| Method     | Driver 7        | Driver 8        |
+| ---------- | --------------- | --------------- |
+| `toUTF8`   | bytes to string | string to bytes |
+| `fromUTF8` | string to bytes | bytes to string |
+
+TypeScript flags the old calls here, but plain JavaScript won't. An old `toUTF8(bytes)` call can return bytes instead of a string without raising an error.
+
+## How I'd approach the upgrade
+
+I'd treat this as a data-layer change, not a routine dependency bump:
+
+1. Move to the latest 7.x first and clear the deprecations.
+2. Search for every `createIndex` call and move command options to the third argument.
+3. Upgrade to v8, then run your index scripts against a real MongoDB instance. A mock can accept the old signature without complaint.
+
+If your indexes are created from application code, this is also a good time to ask whether they belong in a separate migration step.
+
+The full list of changes is in the [driver's v8 upgrade notes](https://github.com/mongodb/node-mongodb-native/blob/main/etc/notes/CHANGES_8.0.0.md).

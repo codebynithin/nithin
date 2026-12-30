@@ -52,7 +52,7 @@ For Playwright, install a browser once with `npx playwright install chromium`. I
 tooling/               Node-side build code: content loader + Vite plugins (+ their tests)
 content/
   projects/*.mdx       One file per project (file name = slug)
-  articles/*.mdx       One file per article (none published yet)
+  articles/*.mdx       One file per article
 e2e/                   Playwright end-to-end and accessibility tests
 public/                Static files copied as-is (CNAME, images, resume, analytics.js)
 scripts/               prerender, GitHub Pages-like static server, image + OG generators
