@@ -10,6 +10,7 @@ const paths = [
   '/projects/4medica-portal/',
   '/articles/',
   '/articles/mongodb-node-driver-8-createindex/',
+  '/articles/nodejs-json-parse-cve-2026-143945/',
   '/contact/',
   '/projects/missing/',
 ];
