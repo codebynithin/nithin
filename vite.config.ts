@@ -20,7 +20,7 @@ if (!base.startsWith('/') || !base.endsWith('/')) {
 }
 
 const prettyCodeOptions: PrettyCodeOptions = {
-  theme: { light: 'github-light', dark: 'github-dark-dimmed' },
+  theme: { light: 'github-light-default', dark: 'github-dark-dimmed' },
   keepBackground: false,
   defaultLang: 'plaintext',
 };
