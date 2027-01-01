@@ -40,7 +40,7 @@ export function ArticleDetailPage() {
         jsonLd={[articleJsonLd(meta)]}
       />
       <article aria-labelledby="article-title">
-        <Container className="max-w-prose py-14 sm:py-20">
+        <Container className="max-w-content py-14 sm:py-20">
           <nav aria-label="Breadcrumb">
             <Link
               to={paths.articles}
