@@ -91,7 +91,7 @@ export function ArticlesPage() {
                       </h2>
                       {article.featured ? <Badge variant="accent">Featured</Badge> : null}
                     </div>
-                    <p className="mt-2 max-w-2xl text-muted-foreground">{article.summary}</p>
+                    <p className="mt-2 max-w-4xl text-muted-foreground">{article.summary}</p>
                     <p className="mt-3 font-mono text-xs text-muted-foreground">
                       {article.category} · {article.readingMinutes} min read
                     </p>
