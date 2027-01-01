@@ -1,0 +1,122 @@
+---
+title: Type-check your AI agent's code before it touches the repo
+slug: typescript-7-1-type-check-ai-agent-edits
+summary: TypeScript 7.1's new API lets tooling check a coding agent's edit in memory and write it to disk only when it compiles. Here is a working version of the loop, and what a clean type check still won't tell you.
+publishedAt: 2027-01-01
+category: AI engineering
+tags: [TypeScript, AI engineering, JavaScript, Full-stack development]
+---
+
+Many coding agents write the file first and find out it doesn't compile later. TypeScript 7.1 gives us a cleaner way to reverse that.
+
+## What changed in 7.1
+
+Version 7.0 brought the Go-based compiler, but its programmatic API was only available under `unstable` entry points. Version 7.1, released on December 17, 2026, ships the new API under regular ones such as `typescript/sync`, `typescript/async` and `typescript/fs`.
+
+Why care if you don't build compilers? Because the tooling around an agent can now ask the type checker before anything touches your repo:
+
+1. Overlay the proposed change on an in-memory file system.
+2. Ask for diagnostics.
+3. Send any errors back to the model.
+4. Write to disk only when it's clean, and give up after a few attempts.
+
+## Checking an edit in memory
+
+This function loads a project once, then checks each proposed edit against it. Nothing is written to disk:
+
+{/* prettier-ignore */}
+```ts
+import { API, formatDiagnostics } from 'typescript/sync';
+import { createFileSystemLayer } from 'typescript/fs';
+
+const config = '/repo/tsconfig.json';
+const api = new API();
+const base = api.createSnapshot({ openProjects: [config] });
+
+export function checkEdit(file: string, code: string) {
+  const next = base.update({
+    fileSystem: createFileSystemLayer([[file, code]]),
+    ensurePrograms: true,
+  });
+
+  try {
+    const project = next.getConfiguredProject(config);
+    if (!project) throw new Error(`Not loaded: ${config}`);
+
+    const errors = [
+      ...project.program.getSyntacticDiagnostics(),
+      ...project.program.getSemanticDiagnostics(),
+    ];
+    return formatDiagnostics(errors, api);
+  } finally {
+    next.dispose();
+  }
+}
+```
+
+An empty string means the edit compiles. Otherwise you get the same kind of message `tsc` prints:
+
+```text
+src/domain.ts(2,36): error TS18048:
+'u.email' is possibly 'undefined'.
+```
+
+Because the whole project is checked, this also catches an edit that breaks a different file, such as renaming a property that other modules use.
+
+One detail is easy to miss. Leave out `ensurePrograms: true` here and broken code comes back with no errors at all. Before you trust a check like this, feed it something that should fail.
+
+## Closing the loop
+
+The retry loop around it is small. `propose` stands for your model call, and it receives the errors from the previous attempt:
+
+{/* prettier-ignore */}
+```ts
+import { writeFile } from 'node:fs/promises';
+import { checkEdit } from './check-edit.ts';
+
+type Propose = (feedback: string) => Promise<string>;
+
+export async function applyEdit(
+  file: string,
+  propose: Propose,
+  maxAttempts = 3,
+) {
+  let feedback = '';
+
+  for (let i = 0; i < maxAttempts; i++) {
+    const code = await propose(feedback);
+    feedback = checkEdit(file, code);
+
+    if (feedback === '') {
+      await writeFile(file, code);
+      return;
+    }
+  }
+
+  throw new Error(`No clean edit:\n${feedback}`);
+}
+```
+
+This is a starting point, not a finished tool. It handles one file at a time, and the base snapshot is taken once, so refresh it after files change on disk.
+
+## Others are heading the same way
+
+freeCodeCamp published [a walkthrough of this idea](https://www.freecodecamp.org/news/how-typescript-7-1-makes-coding-agents-smarter/) on December 22. It's a single-file demo with hardcoded model output and no real retry loop, so treat it as a pattern, not proof.
+
+JetBrains is moving in a similar direction with [IDE CLI](https://blog.jetbrains.com/blog/2026/12/15/redefining-the-ide-intelligence-delivered-everywhere/), which gives agents its code intelligence without an editor window. When it was announced in December it was still being tested with several companies, and it starts with Java and Kotlin.
+
+## The catch is on our side
+
+A type checker only knows what your types say. This edit has a typo in the property name, and it passes:
+
+```ts
+const domain = (u: any) => u.emial.split('@')[1];
+```
+
+In a codebase full of `any`, the agent gets a green light that means very little.
+
+Clean types won't tell you the business rule is wrong either, so tests and code review stay exactly where they are. I'd run the type check first because it's a cheap filter, then the tests, and let a person review what's left.
+
+Strict mode used to be a favour to the next developer. Now it's also the feedback your agent runs on.
+
+The full API is described in the [TypeScript 7.1 announcement](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/).

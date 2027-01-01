@@ -9,6 +9,7 @@ const pages = [
   '/articles/',
   '/articles/mongodb-node-driver-8-createindex/',
   '/articles/nodejs-json-parse-cve-2026-143945/',
+  '/articles/typescript-7-1-type-check-ai-agent-edits/',
   '/contact/',
 ];
 
