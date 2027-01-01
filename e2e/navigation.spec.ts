@@ -70,8 +70,8 @@ test('project listing and detail pages', async ({ page }) => {
     'href',
     'https://codebynithin.com/projects/4medica-portal/',
   );
-  await page.getByRole('link', { name: /Next 4Health/ }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('4Health');
+  await page.getByRole('link', { name: /Next Dubai Trade/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dubai Trade');
 });
 
 test('quick links palette opens with the keyboard shortcut', async ({ page }) => {
