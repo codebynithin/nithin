@@ -23,7 +23,7 @@ export const profile = {
 } as const;
 
 export const introduction =
-  'I lead UI engineering for healthcare platforms and have spent more than 13 years building web and mobile products end to end: interfaces, services, delivery pipelines, and the teams behind them.';
+  'I lead UI engineering and have spent more than 13 years building web and mobile products end to end, from interfaces and services to delivery pipelines, for e-commerce, logistics, healthcare, legal tech, and hospitality.';
 
 /** Biography paragraphs (from the About section of the previous site, lightly edited). */
 export const biography = [
@@ -39,7 +39,7 @@ export const approach = [
   },
   {
     title: 'Leading and mentoring',
-    body: 'Leading a UI team, mentoring developers, and delivering enterprise-grade solutions in the healthcare domain.',
+    body: 'Leading a UI team, mentoring developers, and delivering enterprise-grade solutions together.',
   },
   {
     title: 'Full lifecycle ownership',

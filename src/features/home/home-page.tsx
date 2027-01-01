@@ -15,7 +15,7 @@ import { CareerTrack } from './career-track';
 const specRows = [
   { term: 'Role', detail: `${profile.currentRole}, ${profile.currentCompany}` },
   { term: 'Experience', detail: `${profile.yearsOfExperience} years, web and mobile` },
-  { term: 'Domains', detail: 'Healthcare, enterprise e-commerce, logistics' },
+  { term: 'Domains', detail: 'E-commerce, logistics, healthcare, legal tech, hospitality' },
   { term: 'Core stack', detail: 'Angular · React · Node.js · NestJS' },
   { term: 'Delivery', detail: 'Kubernetes · Azure · CI/CD' },
   { term: 'Based in', detail: profile.location },
@@ -142,7 +142,7 @@ export function HomePage() {
           <SectionHeading
             id="work-heading"
             label="03 / Selected work"
-            title="Platforms I've built and led"
+            title="Products I've built and led"
             action={
               <Link to={paths.projects} className="link-inline text-sm">
                 All projects

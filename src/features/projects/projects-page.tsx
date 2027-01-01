@@ -26,7 +26,7 @@ export function ProjectsPage() {
     <>
       <Seo
         title="Projects"
-        description={`Selected projects by ${profile.name}: healthcare platforms, global enterprise portals, and client websites.`}
+        description={`Selected projects by ${profile.name}: global enterprise portals, healthcare platforms, and client websites.`}
         path={paths.projects}
       />
       <PageHeader
@@ -35,7 +35,7 @@ export function ProjectsPage() {
         title="Selected work"
         intro={
           <p>
-            Healthcare platforms, enterprise portals, and client websites
+            Enterprise portals, healthcare platforms, and client websites
             {projectsDelivered ? `, from ${projectsDelivered} projects delivered` : ''}.
           </p>
         }
